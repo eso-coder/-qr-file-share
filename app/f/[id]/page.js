@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { getFile } from "@/lib/store";
 
 export const runtime = "nodejs";
@@ -31,42 +32,35 @@ export default async function ViewerPage({ params }) {
     );
   }
 
-  const isImage = file.contentType?.startsWith("image/");
-  const isPdf = file.contentType === "application/pdf";
+  // PDF va rasm — to'g'ridan-to'g'ri fayl manziliga yo'naltiriladi,
+  // brauzer/qurilma o'zining native ko'rish rejimida to'liq ekranda ochadi
+  if (file.contentType === "application/pdf" || file.contentType?.startsWith("image/")) {
+    redirect(file.url);
+  }
 
+  // Faqat boshqa turdagi fayllar uchun (masalan .docx, .zip) — yuklab olish kartasi
   return (
     <div className="viewer-wrap">
-      <header className="viewer-header">
-        <span className="viewer-title">{file.title}</span>
-        <a className="btn small primary" href={file.url} download={file.filename}>
-          Yuklab olish
-        </a>
-      </header>
-
       <div className="viewer-body">
-        {isImage && <img src={file.url} alt={file.title} />}
-        {isPdf && <iframe src={file.url} title={file.title} />}
-        {!isImage && !isPdf && (
-          <div className="viewer-generic">
-            <svg
-              className="icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.4"
-            >
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-              <path d="M14 2v6h6" />
-            </svg>
-            <h2>{file.title}</h2>
-            <p>
-              {file.filename} · {fmtSize(file.size)}
-            </p>
-            <a className="btn primary" href={file.url} download={file.filename}>
-              Faylni yuklab olish
-            </a>
-          </div>
-        )}
+        <div className="viewer-generic">
+          <svg
+            className="icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.4"
+          >
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <path d="M14 2v6h6" />
+          </svg>
+          <h2>{file.title}</h2>
+          <p>
+            {file.filename} · {fmtSize(file.size)}
+          </p>
+          <a className="btn primary" href={file.url} download={file.filename}>
+            Faylni yuklab olish
+          </a>
+        </div>
       </div>
     </div>
   );

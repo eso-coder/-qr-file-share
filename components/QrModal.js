@@ -13,7 +13,7 @@ export default function QrModal({ file, onClose }) {
     QRCode.toDataURL(url, {
       width: 480,
       margin: 1,
-      color: { dark: "#10151a", light: "#f6f1e7" },
+      color: { dark: "#10151a", light: "#ffffff" },
     }).then(setDataUrl);
   }, [file.id]);
 
