@@ -35,7 +35,7 @@ export default async function ViewerPage({ params }) {
   // PDF va rasm — to'g'ridan-to'g'ri fayl manziliga yo'naltiriladi,
   // brauzer/qurilma o'zining native ko'rish rejimida to'liq ekranda ochadi
   if (file.contentType === "application/pdf" || file.contentType?.startsWith("image/")) {
-    redirect(file.url);
+    redirect(`/api/raw/${params.id}`);
   }
 
   // Faqat boshqa turdagi fayllar uchun (masalan .docx, .zip) — yuklab olish kartasi
