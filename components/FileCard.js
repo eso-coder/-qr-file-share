@@ -9,7 +9,7 @@ function fmtSize(bytes) {
   return (bytes / (1024 * 1024)).toFixed(1) + " MB";
 }
 
-export default function FileCard({ file, onOpenQr, onChanged, onDeleted }) {
+export default function FileCard({ file, onOpenQr, onChanged, onDeleted, onError }) {
   const [thumb, setThumb] = useState("");
   const [renaming, setRenaming] = useState(false);
   const [title, setTitle] = useState(file.title);
@@ -40,7 +40,13 @@ export default function FileCard({ file, onOpenQr, onChanged, onDeleted }) {
         body: JSON.stringify({ title: title.trim() }),
       });
       const data = await res.json();
-      if (res.ok) onChanged(data.file);
+      if (res.ok) {
+        onChanged(data.file, "rename");
+      } else {
+        onError?.(data.error || "Nomini o'zgartirib bo'lmadi");
+      }
+    } catch {
+      onError?.("Nomini o'zgartirib bo'lmadi");
     } finally {
       setBusy(false);
       setRenaming(false);
@@ -59,7 +65,13 @@ export default function FileCard({ file, onOpenQr, onChanged, onDeleted }) {
         body: fd,
       });
       const data = await res.json();
-      if (res.ok) onChanged(data.file);
+      if (res.ok) {
+        onChanged(data.file, "replace");
+      } else {
+        onError?.(data.error || "Faylni almashtirib bo'lmadi");
+      }
+    } catch {
+      onError?.("Faylni almashtirib bo'lmadi");
     } finally {
       setBusy(false);
       if (replaceInputRef.current) replaceInputRef.current.value = "";
@@ -71,7 +83,14 @@ export default function FileCard({ file, onOpenQr, onChanged, onDeleted }) {
     setBusy(true);
     try {
       const res = await fetch(`/api/files/${file.id}`, { method: "DELETE" });
-      if (res.ok) onDeleted(file.id);
+      if (res.ok) {
+        onDeleted(file.id);
+      } else {
+        const data = await res.json().catch(() => ({}));
+        onError?.(data.error || "Faylni o'chirib bo'lmadi");
+      }
+    } catch {
+      onError?.("Faylni o'chirib bo'lmadi");
     } finally {
       setBusy(false);
     }
