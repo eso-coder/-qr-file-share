@@ -1,33 +1,28 @@
 import { NextResponse } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/api/login", "/f", "/api/files"];
+export const runtime = "nodejs";
 
-function isPublic(pathname) {
-  if (pathname.startsWith("/_next")) return true;
-  if (pathname === "/favicon.ico") return true;
-  return PUBLIC_PATHS.some(
-    (p) => pathname === p || pathname.startsWith(p + "/")
-  );
-}
+export async function POST(request) {
+  const { password } = await request.json();
 
-export function middleware(request) {
-  const { pathname } = request.nextUrl;
-
-  if (isPublic(pathname)) {
-    return NextResponse.next();
+  if (!process.env.DASHBOARD_PASSWORD) {
+    return NextResponse.json(
+      { error: "Server sozlanmagan: DASHBOARD_PASSWORD topilmadi" },
+      { status: 500 }
+    );
   }
 
-  const authed = request.cookies.get("qr_auth")?.value === "1";
-
-  if (!authed) {
-    const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("next", pathname);
-    return NextResponse.redirect(loginUrl);
+  if (password !== process.env.DASHBOARD_PASSWORD) {
+    return NextResponse.json({ error: "Parol noto'g'ri" }, { status: 401 });
   }
 
-  return NextResponse.next();
+  const res = NextResponse.json({ ok: true });
+  res.cookies.set("qr_auth", "1", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 30,
+  });
+  return res;
 }
-
-export const config = {
-  matcher: ["/((?!_next/static|_next/image).*)"],
-};
